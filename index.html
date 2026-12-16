@@ -8,6 +8,9 @@
     .page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: start; }
     .page > * { container-type: inline-size; }
     h2 { margin: 0 0 12px; font-size: 24px; }
+    main { padding: 12px; background: #e9eef2; }
+    #photo-image { mix-blend-mode: multiply; } /* hides the white image background */
+    #map g { fill: #c5d0d9; }
     .views { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-top: 12px; }
     #photo { flex: 1; min-width: 0; margin: 0; }
     #photo-image { display: block; width: 100%; height: 260px; object-fit: contain; }
@@ -72,14 +75,21 @@
 
     /* One-screen layout for computer windows */
     @media (min-width: 1200px) {
-      body { margin: 8px 16px; font-size: 14px; }
-      h1 { margin: 0 0 8px; font-size: 24px; line-height: 28px; }
-      h2 { margin: 0 0 6px; font-size: 18px; line-height: 22px; }
+      body {
+        margin: 0;
+        padding: 8px 16px;
+        font-size: 14px;
+        /* blue-grey behind the left side, white behind the portfolio */
+        background: linear-gradient(to right, #e9eef2 calc((100% - 72px) * 0.37 + 36px), #ffffff 0);
+      }
+      main { padding: 0; background: none; }
+      h1 { margin: -8px -16px 8px; padding: 8px 16px; background: #ffffff; font-size: 24px; line-height: 28px; }
+      h2 { margin: 0 0 6px; font-size: 23px; line-height: 27px; }
       #heating h3, #insulation h3, #portfolio h3 { margin: 0; font-size: 15px; line-height: 20px; }
       .page { grid-template-columns: minmax(0, 37fr) minmax(0, 63fr); gap: 40px; position: relative; }
       footer { position: absolute; left: calc(37% + 25px); bottom: 0; width: 26%; font-size: 11px; }
 
-      .page { --view: clamp(90px, calc(100vh - 500px), 420px); }
+      .page { --view: clamp(90px, calc(100vh - 513px), 420px); }
       .views { margin-top: 4px; align-items: flex-start; }
       #photo-image { height: var(--view); }
       #photo figcaption { margin-top: 2px; font-size: 11px; line-height: 14px; }
@@ -111,10 +121,10 @@
       #portfolio h2, #portfolio-text { grid-column: 1 / 3; }
       #portfolio-text { margin: 0 0 8px; }
       .places { grid-column: 1; }
-      #portfolio-map { max-width: 100%; max-height: calc(100vh - 150px); }
+      #portfolio-map { max-width: 100%; max-height: calc(100vh - 165px); }
       #portfolio-map text { font-size: 15px; }
       .chart { padding-top: 20px; font-size: 12px; }
-      .building { line-height: clamp(13px, calc((100vh - 195px) / 30), 24px); }
+      .building { line-height: clamp(13px, calc((100vh - 208px) / 30), 24px); }
       .track i, .track b { top: 15%; height: 70%; }
       #portfolio-line { top: 18px; }
       #portfolio .scale { margin-top: 2px; font-size: 12px; }
@@ -127,7 +137,7 @@
 
   <div class="page">
     <main>
-      <h2>Building data</h2>
+      <h2>A building from the portfolio</h2>
       <div class="choice">
         <div>
           <label for="building">Building</label>
