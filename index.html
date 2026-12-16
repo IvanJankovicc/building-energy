@@ -16,15 +16,18 @@
       .corner { grid-row: 1; }
       #visuals { grid-column: 1 / 3; }
     }
-    #heating { max-width: 560px; margin: 0; padding: 0 12px; }
-    #heating h2 { margin: 0 0 4px; font-size: 20px; }
-    #heating p { margin: 0; font-size: 14px; }
-    .bars { display: flex; align-items: flex-end; gap: 2px; height: 250px; margin-top: 8px; border-bottom: 1px solid #7b8790; }
-    .bar { flex: 1; min-width: 0; font-size: 14px; text-align: center; }
-    .bar i { display: block; margin-top: 4px; background: #f47230; }
-    .edges { display: flex; justify-content: space-between; margin: 4px 0; font-size: 14px; }
-    .edges span { width: 0; display: flex; justify-content: center; }
-    #heating .axis { text-align: center; }
+    #heating { max-width: 600px; padding: 0 36px 0 12px; font-size: 14px; }
+    #heating h2 { margin: 0; font-size: 20px; }
+    .range { position: relative; height: 24px; margin-top: 44px; }
+    .range > * { position: absolute; white-space: nowrap; line-height: 24px; }
+    #range-bar { height: 24px; background: #f47230; border-radius: 4px; }
+    #range-line { width: 3px; height: 24px; margin-left: -1.5px; background: #222222; }
+    #range-low { transform: translateX(-100%); padding-right: 6px; }
+    #range-high { padding-left: 6px; }
+    #range-average { top: -28px; transform: translateX(-50%); font-weight: bold; }
+    .scale { display: flex; justify-content: space-between; margin-top: 14px; border-top: 1px solid #7b8790; }
+    .scale span { width: 0; display: flex; justify-content: center; padding-top: 4px; }
+    .unit { margin: 6px 0 0; text-align: center; }
   </style>
 </head>
 <body>
@@ -49,10 +52,17 @@
     <div id="visuals">
       <section id="heating" hidden>
         <h2>Delivered_Energy_Heating</h2>
-        <p>Number of values in each range</p>
-        <div class="bars" id="heating-bars"></div>
-        <div class="edges" id="heating-edges"></div>
-        <p class="axis">kWh/m² per year</p>
+        <div class="range">
+          <div id="range-bar"></div>
+          <div id="range-line"></div>
+          <span id="range-low"></span>
+          <span id="range-high"></span>
+          <span id="range-average"></span>
+        </div>
+        <div class="scale">
+          <span>20</span><span>30</span><span>40</span><span>50</span><span>60</span><span>70</span><span>80</span>
+        </div>
+        <p class="unit">kWh/m² per year</p>
       </section>
       <!-- Space for the next visuals -->
     </div>
@@ -148,7 +158,8 @@
       bldg_29: [71.9775, 70.2922, 69.6275, 70.3579, 68.6542, 67.9825, 69.7276, 68.017, 67.3422],
       bldg_30: [37.0075, 35.9279, 35.5035, 35.9052, 34.8064, 34.375, 35.4746, 34.3683, 33.9345]
     };
-    const step = 2; // width of each range, kWh/m² per year
+    const scaleStart = 20; // the scale goes from 20 to 80 for all buildings
+    const scaleEnd = 80;
 
     const menu = document.getElementById("building");
     const city = document.getElementById("city");
@@ -176,15 +187,20 @@
       const values = heating[menu.value];
       document.getElementById("heating").hidden = !values;
       if (!values) return;
-      const start = Math.floor(Math.min(...values) / step) * step;
-      const count = Math.floor((Math.max(...values) - start) / step) + 1;
-      const counts = Array(count).fill(0);
-      for (const value of values) counts[Math.floor((value - start) / step)]++;
-      const tallest = Math.max(...counts);
-      document.getElementById("heating-bars").innerHTML = counts.map(n =>
-        `<div class="bar">${n || ""}<i style="height: ${n / tallest * 220}px"></i></div>`).join("");
-      document.getElementById("heating-edges").innerHTML = [...counts, 0].map((_, i) =>
-        `<span>${start + i * step}</span>`).join("");
+      const low = Math.min(...values);
+      const high = Math.max(...values);
+      const average = values.reduce((sum, value) => sum + value, 0) / values.length;
+      const position = value => (value - scaleStart) / (scaleEnd - scaleStart) * 100;
+      const place = (id, value) => {
+        const element = document.getElementById(id);
+        element.style.left = position(value) + "%";
+        return element;
+      };
+      place("range-bar", low).style.width = position(high) - position(low) + "%";
+      place("range-line", average);
+      place("range-low", low).textContent = low.toFixed(1);
+      place("range-high", high).textContent = high.toFixed(1);
+      place("range-average", average).textContent = "Average " + average.toFixed(1);
     }
     menu.addEventListener("change", showHeating);
     window.addEventListener("pageshow", showHeating);
