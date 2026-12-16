@@ -6,13 +6,13 @@
   <title>Building energy performance</title>
   <style>
     .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
-    #address { margin: 24px 0 0; text-align: right; }
+    #city { margin: 24px 0 0; text-align: right; }
   </style>
 </head>
 <body>
   <div class="top">
     <h1>Building energy performance</h1>
-    <p id="address" aria-live="polite"></p>
+    <p id="city" aria-live="polite"></p>
   </div>
 
   <label for="building">Building</label>
@@ -21,52 +21,52 @@
   </select>
 
   <script>
-    // Building_id: Address, from building_characteristics.csv
-    const addresses = {
-      bldg_1: "Schwanthalerstraße 8, 60594 Frankfurt",
-      bldg_2: "Wendelsweg 50, 60599 Frankfurt",
-      bldg_3: "Juliusstraße 12, 60487 Frankfurt",
-      bldg_4: "Lion-Feuchtwanger-Straße 2, 39120 Magdeburg",
-      bldg_5: "Pergamentweg 28, 22117 Hamburg",
-      bldg_6: "Bellealliancestraße 36, 20259 Hamburg",
-      bldg_7: "Hans-Litten-Straße, 44135 Dortmund",
-      bldg_8: "Weiherstraße 11, 51373 Leverkusen",
-      bldg_9: "Harsefelder Straße 13, 28205 Bremen",
-      bldg_10: "Comeniusstraße, 01309 Dresden",
-      bldg_11: "Olgastraße 93A, 70180 Stuttgart",
-      bldg_12: "Grafinger Straße 97, 81671 Munich",
-      bldg_13: "Grietgasse 13, 07743 Jena",
-      bldg_14: "Beymestraße 12, 12167 Berlin",
-      bldg_15: "Augustaanlage 51, 68165 Mannheim",
-      bldg_16: "Hilde-Schneider-Allee 4, 30173 Hanover",
-      bldg_17: "Giesbertsstraße 45, 90473 Nuremberg",
-      bldg_18: "Humboldtstraße 35, 93053 Regensburg",
-      bldg_19: "Deggendorfer Straße 2-8, 93055 Regensburg",
-      bldg_20: "Stieglitzweg 6, 33607 Bielefeld",
-      bldg_21: "Neusser Straße 58, 40219 Dusseldorf",
-      bldg_22: "Merziger Straße 19a, 40476 Dusseldorf",
-      bldg_23: "Schwanthalerstraße 72, 80336 Munich",
-      bldg_24: "81371 Munich",
-      bldg_25: "Jagdstraße 2, 80639 Munich",
-      bldg_26: "Korbinian-Beer-Straße 22, 80997 Munich",
-      bldg_27: "Goltsteinstraße 87, 50968 Cologne",
-      bldg_28: "Bertoldistraße 9, 51065 Cologne",
-      bldg_29: "Ehrenstraße 33, 50672 Cologne",
-      bldg_30: "Overbeckstraße, 50823 Cologne"
+    // Building_id: city, from the Address column of building_characteristics.csv
+    const cities = {
+      bldg_1: "Frankfurt",
+      bldg_2: "Frankfurt",
+      bldg_3: "Frankfurt",
+      bldg_4: "Magdeburg",
+      bldg_5: "Hamburg",
+      bldg_6: "Hamburg",
+      bldg_7: "Dortmund",
+      bldg_8: "Leverkusen",
+      bldg_9: "Bremen",
+      bldg_10: "Dresden",
+      bldg_11: "Stuttgart",
+      bldg_12: "Munich",
+      bldg_13: "Jena",
+      bldg_14: "Berlin",
+      bldg_15: "Mannheim",
+      bldg_16: "Hanover",
+      bldg_17: "Nuremberg",
+      bldg_18: "Regensburg",
+      bldg_19: "Regensburg",
+      bldg_20: "Bielefeld",
+      bldg_21: "Dusseldorf",
+      bldg_22: "Dusseldorf",
+      bldg_23: "Munich",
+      bldg_24: "Munich",
+      bldg_25: "Munich",
+      bldg_26: "Munich",
+      bldg_27: "Cologne",
+      bldg_28: "Cologne",
+      bldg_29: "Cologne",
+      bldg_30: "Cologne"
     };
 
     const menu = document.getElementById("building");
-    const address = document.getElementById("address");
+    const city = document.getElementById("city");
 
-    for (const id in addresses) {
+    for (const id in cities) {
       menu.add(new Option(id, id));
     }
 
-    function showAddress() {
-      address.textContent = addresses[menu.value] || "";
+    function showCity() {
+      city.textContent = cities[menu.value] || "";
     }
-    menu.addEventListener("change", showAddress);
-    window.addEventListener("pageshow", showAddress);
+    menu.addEventListener("change", showCity);
+    window.addEventListener("pageshow", showCity);
   </script>
 </body>
 </html>
