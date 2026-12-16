@@ -5,20 +5,38 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Building energy performance</title>
   <style>
-    .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
-    #city { margin: 24px 0 0; text-align: right; }
+    .page { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 32px; }
+    .corner { text-align: right; }
+    #city { min-height: 1.5em; margin: 24px 0 8px; }
+    #map { display: block; width: 100%; height: auto; }
+    @media (max-width: 600px) {
+      .page { grid-template-columns: minmax(0, 1fr) 130px; gap: 16px; }
+    }
   </style>
 </head>
 <body>
-  <div class="top">
-    <h1>Building energy performance</h1>
-    <p id="city" aria-live="polite"></p>
-  </div>
+  <div class="page">
+    <main>
+      <h1>Building energy performance</h1>
 
-  <label for="building">Building</label>
-  <select id="building">
-    <option value="">Select a building</option>
-  </select>
+      <label for="building">Building</label>
+      <select id="building">
+        <option value="">Select a building</option>
+      </select>
+
+      <div id="visuals">
+        <!-- Space for the next visuals -->
+      </div>
+    </main>
+
+    <aside class="corner">
+      <p id="city" aria-live="polite"></p>
+      <svg id="map" viewBox="0 0 248 322" role="img" aria-label="Map of Germany">
+        <path fill="#dde3e8" stroke="#7b8790" stroke-linejoin="round" d="M210 257L209 264L207 267L202 265L201 267L199 273L196 276L192 276L186 280L182 283L186 289L189 294L186 299L190 300L191 303L190 308L188 309L183 306L184 304L183 301L180 301L176 303L175 300L168 300L168 304L162 304L159 305L154 304L152 307L149 308L148 310L145 312L143 311L138 312L135 308L129 305L127 307L124 305L125 310L121 316L117 317L118 313L115 314L115 311L112 307L109 306L108 304L106 307L102 307L95 302L89 301L85 302L81 298L78 296L75 297L73 301L75 302L78 302L72 305L67 303L65 305L61 306L58 304L57 306L53 305L51 301L51 297L53 288L52 284L53 281L57 274L58 263L65 256L68 250L61 247L54 246L48 241L45 244L40 242L38 241L34 240L33 242L31 242L29 237L26 235L25 231L21 230L21 225L23 221L25 220L25 216L23 216L19 213L15 206L17 201L16 199L22 196L21 189L18 188L17 186L19 183L17 183L15 180L13 180L12 176L14 174L13 169L9 169L9 166L11 167L16 162L14 159L17 154L17 148L15 144L15 142L11 139L11 135L15 134L16 132L22 135L26 133L31 132L33 129L30 127L31 124L34 123L38 119L39 113L37 110L36 111L31 110L30 106L30 103L32 102L38 103L40 94L42 91L43 87L42 82L44 76L45 75L40 74L38 73L39 67L41 66L40 64L44 61L49 60L51 61L62 59L64 60L64 63L67 67L64 68L68 72L70 70L71 68L69 67L69 64L77 66L75 61L77 55L79 52L85 55L94 53L95 53L102 64L102 60L99 58L98 55L94 52L88 52L84 47L88 47L88 42L85 43L83 41L84 38L87 35L79 37L78 35L79 32L85 31L88 29L89 28L85 23L83 21L80 19L79 14L80 12L84 12L93 14L94 16L100 16L103 13L109 18L111 16L114 21L114 26L110 30L117 28L119 30L117 33L118 35L119 31L121 30L133 35L137 33L142 33L141 34L141 40L136 44L134 44L132 46L136 49L143 47L145 50L147 50L150 52L151 48L154 45L155 42L167 41L172 36L176 29L179 30L186 30L186 31L181 31L177 33L175 32L173 37L176 34L181 32L186 34L189 30L192 37L196 39L201 43L207 42L209 44L208 47L212 50L210 53L214 57L217 58L220 58L223 70L224 77L225 78L224 81L223 86L218 90L217 94L224 98L227 102L230 105L230 108L228 111L230 117L232 118L231 123L233 125L231 132L229 136L232 141L233 147L238 150L238 155L240 157L238 165L234 175L230 174L230 172L228 171L229 169L226 167L221 167L221 169L224 171L223 173L220 173L215 176L211 177L210 179L203 180L200 184L198 183L196 185L195 185L193 188L189 188L189 191L187 192L185 190L181 192L177 192L172 198L171 202L170 198L168 196L166 198L168 201L170 206L175 209L177 213L175 217L173 218L176 221L176 223L180 228L180 230L184 235L187 235L193 243L197 244L199 248L201 251L204 250L207 253ZM220 50L219 53L215 53L211 54L212 52L212 48L215 50L214 46L209 47L210 41L211 43L215 46ZM148 49L151 47L150 49ZM87 27L86 29L83 28ZM145 29L146 31L141 31L139 29L142 27ZM207 32L208 34L205 35L202 34L198 37L199 39L194 37L192 35L195 33L193 31L196 29L193 26L196 26L198 25L200 28L202 28L202 26L198 23L196 26L196 22L199 20L199 24L201 25L204 24L206 26L203 29L204 31ZM76 18L78 19L77 21L73 19ZM72 10L74 13L71 13L70 11L72 7Z"/>
+        <path id="pin" visibility="hidden" fill="#c62828" stroke="#ffffff" fill-rule="evenodd" d="M0 0C-3 -8 -9 -12 -9 -19A9 9 0 0 1 9 -19C9 -12 3 -8 0 0ZM-3.5 -19A3.5 3.5 0 0 0 3.5 -19A3.5 3.5 0 0 0 -3.5 -19Z"/>
+      </svg>
+    </aside>
+  </div>
 
   <script>
     // Building_id: city, from the Address column of building_characteristics.csv
@@ -55,15 +73,46 @@
       bldg_30: "Cologne"
     };
 
+    // City: [latitude, longitude] of the city centre
+    const positions = {
+      Frankfurt: [50.11, 8.68],
+      Magdeburg: [52.13, 11.63],
+      Hamburg: [53.55, 9.99],
+      Dortmund: [51.51, 7.47],
+      Leverkusen: [51.05, 7.02],
+      Bremen: [53.08, 8.8],
+      Dresden: [51.05, 13.74],
+      Stuttgart: [48.78, 9.18],
+      Munich: [48.14, 11.58],
+      Jena: [50.93, 11.59],
+      Berlin: [52.52, 13.41],
+      Mannheim: [49.49, 8.47],
+      Hanover: [52.37, 9.73],
+      Nuremberg: [49.45, 11.08],
+      Regensburg: [49.01, 12.1],
+      Bielefeld: [52.02, 8.53],
+      Dusseldorf: [51.23, 6.77],
+      Cologne: [50.94, 6.96]
+    };
+
     const menu = document.getElementById("building");
     const city = document.getElementById("city");
+    const pin = document.getElementById("pin");
 
     for (const id in cities) {
       menu.add(new Option(id, id));
     }
 
     function showCity() {
-      city.textContent = cities[menu.value] || "";
+      const name = cities[menu.value];
+      city.textContent = name || "";
+      pin.setAttribute("visibility", name ? "visible" : "hidden");
+      if (name) {
+        const [latitude, longitude] = positions[name];
+        const x = (longitude - 5.5) * 25.2;
+        const y = (55.2 - latitude) * 40;
+        pin.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+      }
     }
     menu.addEventListener("change", showCity);
     window.addEventListener("pageshow", showCity);
