@@ -11,7 +11,7 @@
     #visuals { grid-column: 1; grid-row: 2; }
     #city { min-height: 1.5em; margin: 24px 0 8px; }
     #map { display: block; width: 100%; height: auto; }
-    @media (max-width: 600px) {
+    @media (max-width: 760px) {
       .page { grid-template-columns: minmax(0, 1fr) 130px; gap: 16px; }
       .corner { grid-row: 1; }
       #visuals { grid-column: 1 / 3; }
@@ -28,6 +28,30 @@
     .scale { display: flex; justify-content: space-between; margin-top: 14px; border-top: 1px solid #7b8790; }
     .scale span { width: 0; display: flex; justify-content: center; padding-top: 4px; }
     .unit { margin: 6px 0 0; text-align: center; }
+    #insulation { max-width: 600px; margin-top: 40px; padding: 0 36px 0 12px; font-size: 14px; }
+    #insulation h2 { margin: 0 0 4px; font-size: 20px; }
+    #insulation-rows { margin-top: 48px; }
+    .row, .zoom { margin-left: 110px; }
+    .row { position: relative; height: 24px; margin-bottom: 58px; }
+    .row > * { position: absolute; white-space: nowrap; line-height: 18px; }
+    .row b { left: -110px; line-height: 24px; }
+    .row .area { height: 24px; background: #f47230; border-radius: 2px; }
+    .row .line { width: 3px; height: 24px; margin-left: -1.5px; background: #222222; }
+    .row .value { top: -20px; transform: translateX(-4px); }
+    .row .roof { top: 26px; transform: translateX(-4px); }
+    .row .left { transform: translateX(calc(-100% + 4px)); }
+    .row:last-child { margin-bottom: 38px; }
+    #insulation .note { margin: 0; }
+    .phone { display: none; }
+    @media (max-width: 900px) {
+      .row, .zoom { margin-left: 20px; }
+      #insulation-rows { margin-top: 70px; }
+      .row { margin-bottom: 92px; }
+      .row:last-child { margin-bottom: 40px; }
+      .row b { top: -46px; left: -20px; }
+      .word { display: none; }
+      .phone { display: inline; }
+    }
   </style>
 </head>
 <body>
@@ -62,6 +86,13 @@
         <div class="scale">
           <span>20</span><span>30</span><span>40</span><span>50</span><span>60</span><span>70</span><span>80</span>
         </div>
+        <p class="unit">kWh/m² per year</p>
+      </section>
+      <section id="insulation" hidden>
+        <h2>Delivered_Energy_Heating by insulation</h2>
+        <p class="note">The scale changes for each building.<span class="phone"> The numbers below each bar are the roof insulation in cm.</span></p>
+        <div id="insulation-rows"></div>
+        <div class="scale zoom" id="insulation-scale"></div>
         <p class="unit">kWh/m² per year</p>
       </section>
       <!-- Space for the next visuals -->
@@ -126,6 +157,7 @@
     };
 
     // Building_id: Delivered_Energy_Heating, from DB_02_df_2026-12-11_17-57-07.xlsx
+    // Order: wall 5 cm with roof 5, 10, 15 cm, then wall 10 cm, then wall 15 cm
     const heating = {
       bldg_1: [62.6306, 61.1759, 60.6007, 59.6246, 58.1224, 57.5287, 58.439, 56.9181, 56.317],
       bldg_2: [60.0108, 58.9356, 58.5108, 57.6062, 56.4984, 56.0602, 56.6615, 55.5399, 55.0967],
@@ -204,6 +236,38 @@
     }
     menu.addEventListener("change", showHeating);
     window.addEventListener("pageshow", showHeating);
+
+    const thicknesses = [5, 10, 15]; // insulation, cm
+
+    function showInsulation() {
+      const values = heating[menu.value];
+      document.getElementById("insulation").hidden = !values;
+      if (!values) return;
+      const start = Math.floor(Math.min(...values));
+      const end = Math.ceil(Math.max(...values));
+      const position = value => (value - start) / (end - start) * 100;
+
+      document.getElementById("insulation-rows").innerHTML = thicknesses.map((wall, w) => {
+        const row = values.slice(w * 3, w * 3 + 3); // roof 5, 10, 15 cm
+        const low = position(Math.min(...row));
+        const high = position(Math.max(...row));
+        return `<div class="row"><b>Wall ${wall} cm</b>
+          <div class="area" style="left: ${low}%; width: ${high - low}%"></div>` +
+          row.map((value, r) => {
+            const left = `style="left: ${position(value)}%"`;
+            const side = r === 2 ? " left" : "";
+            return `<div class="line" ${left}></div>
+              <span class="value${side}" ${left}>${value.toFixed(1)}</span>
+              <span class="roof${side}" ${left}><span class="word">roof </span>${thicknesses[r]}</span>`;
+          }).join("") + "</div>";
+      }).join("");
+
+      let ticks = "";
+      for (let tick = start; tick <= end; tick++) ticks += `<span>${tick}</span>`;
+      document.getElementById("insulation-scale").innerHTML = ticks;
+    }
+    menu.addEventListener("change", showInsulation);
+    window.addEventListener("pageshow", showInsulation);
   </script>
 </body>
 </html>
