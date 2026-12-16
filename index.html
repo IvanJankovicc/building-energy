@@ -6,12 +6,26 @@
   <title>Building energy performance</title>
   <style>
     .page { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 32px; }
-    .corner { text-align: right; }
+    .page { grid-template-rows: auto 1fr; }
+    .corner { grid-column: 2; grid-row: 1 / 3; text-align: right; }
+    #visuals { grid-column: 1; grid-row: 2; }
     #city { min-height: 1.5em; margin: 24px 0 8px; }
     #map { display: block; width: 100%; height: auto; }
     @media (max-width: 600px) {
       .page { grid-template-columns: minmax(0, 1fr) 130px; gap: 16px; }
+      .corner { grid-row: 1; }
+      #visuals { grid-column: 1 / 3; }
     }
+    #heating { max-width: 680px; margin: 0; }
+    #heating h2 { margin: 0 0 4px; font-size: 20px; }
+    #heating p { margin: 0; font-size: 14px; }
+    .groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+    .bars { display: flex; align-items: flex-end; gap: 4px; height: 260px; border-bottom: 1px solid #7b8790; }
+    .bar { flex: 1; min-width: 0; font-size: 14px; text-align: center; }
+    .bar i { display: block; margin-top: 4px; background: #f47230; border-radius: 4px 4px 0 0; }
+    .roofs { display: flex; gap: 4px; margin: 4px 0; font-size: 14px; text-align: center; }
+    .roofs span { flex: 1; }
+    .wall { font-size: 14px; font-weight: bold; text-align: center; }
   </style>
 </head>
 <body>
@@ -23,10 +37,6 @@
       <select id="building">
         <option value="">Select a building</option>
       </select>
-
-      <div id="visuals">
-        <!-- Space for the next visuals -->
-      </div>
     </main>
 
     <aside class="corner">
@@ -36,6 +46,15 @@
         <path id="pin" visibility="hidden" fill="#c62828" stroke="#ffffff" fill-rule="evenodd" d="M0 0C-3 -8 -9 -12 -9 -19A9 9 0 0 1 9 -19C9 -12 3 -8 0 0ZM-3.5 -19A3.5 3.5 0 0 0 3.5 -19A3.5 3.5 0 0 0 -3.5 -19Z"/>
       </svg>
     </aside>
+
+    <div id="visuals">
+      <section id="heating" hidden>
+        <h2>Delivered_Energy_Heating, kWh/m² per year</h2>
+        <p>One bar for each combination of wall and roof insulation thickness</p>
+        <div class="groups" id="heating-bars"></div>
+      </section>
+      <!-- Space for the next visuals -->
+    </div>
   </div>
 
   <script>
@@ -95,6 +114,43 @@
       Cologne: [50.94, 6.96]
     };
 
+    // Building_id: Delivered_Energy_Heating, from DB_02_df_2026-12-11_17-57-07.xlsx
+    // Order: wall 5 cm with roof 5, 10, 15 cm, then wall 10 cm, then wall 15 cm
+    const heating = {
+      bldg_1: [62.63, 61.18, 60.6, 59.62, 58.12, 57.53, 58.44, 56.92, 56.32],
+      bldg_2: [60.01, 58.94, 58.51, 57.61, 56.5, 56.06, 56.66, 55.54, 55.1],
+      bldg_3: [69.68, 68.26, 67.69, 67.61, 66.16, 65.59, 66.8, 65.34, 64.76],
+      bldg_4: [55.27, 53.93, 53.41, 53.22, 51.85, 51.3, 52.42, 51.03, 50.48],
+      bldg_5: [67.01, 65.3, 64.63, 64.5, 62.75, 62.06, 63.51, 61.75, 61.05],
+      bldg_6: [71.23, 70.1, 69.66, 69.67, 68.53, 68.08, 69.06, 67.91, 67.46],
+      bldg_7: [40.69, 40.03, 39.78, 39.0, 38.33, 38.06, 38.34, 37.66, 37.39],
+      bldg_8: [53.23, 52.72, 52.52, 51.22, 50.69, 50.48, 50.43, 49.89, 49.68],
+      bldg_9: [55.12, 53.71, 53.15, 52.82, 51.37, 50.8, 51.92, 50.45, 49.87],
+      bldg_10: [51.11, 50.51, 50.27, 49.44, 48.82, 48.58, 48.79, 48.16, 47.91],
+      bldg_11: [55.3, 54.2, 53.77, 53.39, 52.26, 51.81, 52.64, 51.5, 51.04],
+      bldg_12: [76.1, 74.19, 73.43, 73.08, 71.11, 70.34, 71.88, 69.9, 69.12],
+      bldg_13: [52.56, 51.21, 50.67, 50.41, 49.02, 48.47, 49.57, 48.17, 47.61],
+      bldg_14: [69.05, 67.88, 67.41, 66.79, 65.59, 65.11, 65.91, 64.69, 64.21],
+      bldg_15: [39.73, 39.12, 38.88, 38.33, 37.71, 37.46, 37.78, 37.15, 36.9],
+      bldg_16: [48.06, 47.15, 46.79, 46.23, 45.3, 44.93, 45.51, 44.57, 44.2],
+      bldg_17: [64.45, 63.56, 63.21, 61.22, 60.29, 59.92, 59.94, 58.99, 58.62],
+      bldg_18: [64.84, 63.0, 62.27, 61.73, 59.84, 59.09, 60.51, 58.59, 57.83],
+      bldg_19: [69.73, 67.14, 66.12, 66.81, 64.16, 63.11, 65.66, 62.99, 61.93],
+      bldg_20: [60.01, 57.69, 56.78, 55.7, 53.3, 52.36, 54.0, 51.58, 50.63],
+      bldg_21: [77.99, 75.25, 74.16, 75.66, 72.87, 71.77, 74.76, 71.94, 70.83],
+      bldg_22: [29.92, 29.08, 28.75, 28.78, 27.92, 27.59, 28.33, 27.47, 27.13],
+      bldg_23: [69.24, 68.09, 67.63, 67.74, 66.57, 66.1, 67.15, 65.97, 65.5],
+      bldg_24: [52.75, 51.15, 50.52, 51.41, 49.79, 49.15, 50.88, 49.26, 48.61],
+      bldg_25: [59.76, 57.9, 57.17, 57.69, 55.8, 55.05, 56.88, 54.97, 54.22],
+      bldg_26: [69.1, 67.11, 66.32, 67.01, 64.99, 64.19, 66.2, 64.16, 63.35],
+      bldg_27: [45.68, 44.68, 44.28, 44.2, 43.17, 42.77, 43.62, 42.59, 42.18],
+      bldg_28: [54.04, 52.51, 51.91, 51.66, 50.09, 49.47, 50.72, 49.14, 48.51],
+      bldg_29: [71.98, 70.29, 69.63, 70.36, 68.65, 67.98, 69.73, 68.02, 67.34],
+      bldg_30: [37.01, 35.93, 35.5, 35.91, 34.81, 34.38, 35.47, 34.37, 33.93]
+    };
+    const thicknesses = [5, 10, 15];
+    const highest = Math.max(...Object.values(heating).flat()); // same scale for all buildings
+
     const menu = document.getElementById("building");
     const city = document.getElementById("city");
     const pin = document.getElementById("pin");
@@ -116,6 +172,23 @@
     }
     menu.addEventListener("change", showCity);
     window.addEventListener("pageshow", showCity);
+
+    function showHeating() {
+      const values = heating[menu.value];
+      document.getElementById("heating").hidden = !values;
+      if (!values) return;
+      document.getElementById("heating-bars").innerHTML = thicknesses.map((wall, w) => `
+        <div>
+          <div class="bars">${thicknesses.map((roof, r) => {
+            const value = values[w * 3 + r];
+            return `<div class="bar" title="Wall ${wall} cm, roof ${roof} cm: ${value.toFixed(2)} kWh/m² per year">${value.toFixed(1)}<i style="height: ${value / highest * 230}px"></i></div>`;
+          }).join("")}</div>
+          <div class="roofs">${thicknesses.map(roof => `<span>Roof ${roof}</span>`).join("")}</div>
+          <div class="wall">Wall ${wall} cm</div>
+        </div>`).join("");
+    }
+    menu.addEventListener("change", showHeating);
+    window.addEventListener("pageshow", showHeating);
   </script>
 </body>
 </html>
