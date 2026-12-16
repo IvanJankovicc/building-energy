@@ -5,19 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Building energy performance</title>
   <style>
-    .page { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 32px; }
-    .page { grid-template-rows: auto 1fr; }
-    .corner { grid-column: 2; grid-row: 1 / 3; text-align: right; }
-    #visuals { grid-column: 1; grid-row: 2; }
-    #city { min-height: 1.5em; margin: 24px 0 8px; }
-    #map { display: block; width: 100%; height: auto; }
-    @media (max-width: 760px) {
-      .page { grid-template-columns: minmax(0, 1fr) 130px; gap: 16px; }
-      .corner { grid-row: 1; }
-      #visuals { grid-column: 1 / 3; }
-    }
-    #heating { max-width: 600px; padding: 0 36px 0 12px; font-size: 14px; }
-    #heating h2 { margin: 0; font-size: 20px; }
+    .page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+    .page > * { container-type: inline-size; }
+    h2 { margin: 0 0 12px; font-size: 24px; }
+    .choice { display: flex; justify-content: space-between; gap: 16px; }
+    .corner { width: 170px; flex: none; text-align: right; }
+    #city { min-height: 1.5em; margin: 0 0 8px; }
+    #map, #portfolio-map { display: block; width: 100%; height: auto; }
+    @media (max-width: 900px) { .page { grid-template-columns: minmax(0, 1fr); } }
+    #heating { max-width: 600px; margin-top: 24px; padding: 0 36px 0 12px; font-size: 14px; }
+    #heating h3 { margin: 0; font-size: 20px; }
     .range { position: relative; height: 24px; margin-top: 44px; }
     .range > * { position: absolute; white-space: nowrap; line-height: 24px; }
     #range-bar { height: 24px; background: #f47230; border-radius: 4px; }
@@ -29,7 +26,7 @@
     .scale span { width: 0; display: flex; justify-content: center; padding-top: 4px; }
     .unit { margin: 6px 0 0; text-align: center; }
     #insulation { max-width: 600px; margin-top: 40px; padding: 0 36px 0 12px; font-size: 14px; }
-    #insulation h2 { margin: 0 0 4px; font-size: 20px; }
+    #insulation h3 { margin: 0 0 4px; font-size: 20px; }
     #insulation-rows { margin-top: 48px; }
     .row, .zoom { margin-left: 110px; }
     .row { position: relative; height: 24px; margin-bottom: 58px; }
@@ -43,7 +40,7 @@
     .row:last-child { margin-bottom: 38px; }
     #insulation .note { margin: 0; }
     .phone { display: none; }
-    @media (max-width: 900px) {
+    @container (max-width: 600px) {
       .row, .zoom { margin-left: 20px; }
       #insulation-rows { margin-top: 70px; }
       .row { margin-bottom: 92px; }
@@ -52,30 +49,98 @@
       .word { display: none; }
       .phone { display: inline; }
     }
+    footer { font-size: 12px; color: #555555; }
+    #portfolio h3 { margin: 32px 0 8px; font-size: 20px; }
+    #portfolio-map { max-width: 520px; margin: 0 auto; }
+    #portfolio-map text { font-size: 13px; }
+    .chart { position: relative; padding-top: 24px; font-size: 13px; }
+    .building { display: grid; grid-template-columns: 56px minmax(0, 1fr) 48px; line-height: 19px; }
+    .building > :last-child, .heading { text-align: right; }
+    .building > :first-child { text-align: right; padding-right: 8px; }
+    .track { position: relative; }
+    .track i { position: absolute; top: 3px; height: 13px; background: #f47230; border-radius: 2px; }
+    .track b { position: absolute; top: 3px; height: 13px; width: 2px; margin-left: -1px; background: #222222; }
+    .heading { position: absolute; top: 0; right: 0; }
+    .overlay { position: absolute; top: 0; bottom: 0; left: 56px; right: 48px; }
+    #portfolio-line { position: absolute; top: 22px; bottom: 0; border-left: 1px dashed #555555; }
+    #portfolio-label { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+    #portfolio .scale { margin: 4px 48px 0 56px; font-size: 13px; }
+    #portfolio .unit { font-size: 13px; }
+
+    /* One-screen layout for computer windows */
+    @media (min-width: 1200px) {
+      body { margin: 8px 16px; font-size: 14px; }
+      h1 { margin: 0 0 8px; font-size: 24px; line-height: 28px; }
+      h2 { margin: 0 0 6px; font-size: 18px; line-height: 22px; }
+      #heating h3, #insulation h3, #portfolio h3 { margin: 0; font-size: 15px; line-height: 20px; }
+      .page { grid-template-columns: minmax(0, 37fr) minmax(0, 63fr); gap: 40px; position: relative; }
+      footer { position: absolute; left: 0; bottom: 0; width: 35%; font-size: 11px; }
+
+      main { display: grid; grid-template-columns: minmax(0, 1fr) 130px; column-gap: 24px; }
+      main h2, #insulation { grid-column: 1 / 3; }
+      .choice { display: contents; }
+      .corner { grid-column: 2; grid-row: 2 / 4; width: auto; }
+      #city { margin-bottom: 4px; }
+      #heating { grid-column: 1; max-width: none; margin-top: 14px; padding: 0 26px 0 8px; font-size: 13px; }
+      .range { height: 20px; margin-top: 24px; }
+      .range > * { line-height: 20px; }
+      #range-bar, #range-line { height: 20px; }
+      #range-average { top: -21px; }
+      .scale { margin-top: 8px; }
+      .scale span { padding-top: 2px; }
+      .unit { margin: 2px 0 0; }
+
+      #insulation { max-width: none; margin-top: 16px; padding: 0 26px 0 8px; font-size: 13px; }
+      #insulation-rows { margin-top: 26px; }
+      .row, .row .area, .row .line { height: 18px; }
+      .row, .row:last-child { margin-bottom: clamp(38px, 7vh, 70px); }
+      .row:last-child { margin-bottom: 24px; }
+      .row, .zoom { margin-left: 96px; }
+      .row b { top: 0; left: -96px; line-height: 18px; }
+      .row .value { top: -18px; }
+      .row .roof { top: 18px; }
+
+      #portfolio { display: grid; grid-template-columns: minmax(0, 43fr) minmax(0, 57fr); column-gap: 24px; align-items: start; }
+      #portfolio h2, #portfolio-text { grid-column: 1 / 3; }
+      #portfolio-text { margin: 0 0 8px; }
+      .places { grid-column: 1; }
+      #portfolio-map { max-width: 100%; max-height: calc(100vh - 150px); }
+      #portfolio-map text { font-size: 15px; }
+      .chart { padding-top: 20px; font-size: 12px; }
+      .building { line-height: clamp(13px, calc((100vh - 195px) / 30), 24px); }
+      .track i, .track b { top: 15%; height: 70%; }
+      #portfolio-line { top: 18px; }
+      #portfolio .scale { margin-top: 2px; font-size: 12px; }
+      #portfolio .unit { font-size: 12px; }
+    }
   </style>
 </head>
 <body>
+  <h1>Building energy performance</h1>
+
   <div class="page">
     <main>
-      <h1>Building energy performance</h1>
+      <h2>Building data</h2>
+      <div class="choice">
+        <div>
+          <label for="building">Building</label>
+          <select id="building">
+            <option value="">Select a building</option>
+          </select>
+        </div>
+        <div class="corner">
+          <p id="city" aria-live="polite"></p>
+          <svg id="map" viewBox="0 0 248 322" role="img" aria-label="Map of Germany">
+            <g fill="#dde3e8" stroke="#7b8790" stroke-linejoin="round">
+              <path id="germany" d="M210 257L209 264L207 267L202 265L201 267L199 273L196 276L192 276L186 280L182 283L186 289L189 294L186 299L190 300L191 303L190 308L188 309L183 306L184 304L183 301L180 301L176 303L175 300L168 300L168 304L162 304L159 305L154 304L152 307L149 308L148 310L145 312L143 311L138 312L135 308L129 305L127 307L124 305L125 310L121 316L117 317L118 313L115 314L115 311L112 307L109 306L108 304L106 307L102 307L95 302L89 301L85 302L81 298L78 296L75 297L73 301L75 302L78 302L72 305L67 303L65 305L61 306L58 304L57 306L53 305L51 301L51 297L53 288L52 284L53 281L57 274L58 263L65 256L68 250L61 247L54 246L48 241L45 244L40 242L38 241L34 240L33 242L31 242L29 237L26 235L25 231L21 230L21 225L23 221L25 220L25 216L23 216L19 213L15 206L17 201L16 199L22 196L21 189L18 188L17 186L19 183L17 183L15 180L13 180L12 176L14 174L13 169L9 169L9 166L11 167L16 162L14 159L17 154L17 148L15 144L15 142L11 139L11 135L15 134L16 132L22 135L26 133L31 132L33 129L30 127L31 124L34 123L38 119L39 113L37 110L36 111L31 110L30 106L30 103L32 102L38 103L40 94L42 91L43 87L42 82L44 76L45 75L40 74L38 73L39 67L41 66L40 64L44 61L49 60L51 61L62 59L64 60L64 63L67 67L64 68L68 72L70 70L71 68L69 67L69 64L77 66L75 61L77 55L79 52L85 55L94 53L95 53L102 64L102 60L99 58L98 55L94 52L88 52L84 47L88 47L88 42L85 43L83 41L84 38L87 35L79 37L78 35L79 32L85 31L88 29L89 28L85 23L83 21L80 19L79 14L80 12L84 12L93 14L94 16L100 16L103 13L109 18L111 16L114 21L114 26L110 30L117 28L119 30L117 33L118 35L119 31L121 30L133 35L137 33L142 33L141 34L141 40L136 44L134 44L132 46L136 49L143 47L145 50L147 50L150 52L151 48L154 45L155 42L167 41L172 36L176 29L179 30L186 30L186 31L181 31L177 33L175 32L173 37L176 34L181 32L186 34L189 30L192 37L196 39L201 43L207 42L209 44L208 47L212 50L210 53L214 57L217 58L220 58L223 70L224 77L225 78L224 81L223 86L218 90L217 94L224 98L227 102L230 105L230 108L228 111L230 117L232 118L231 123L233 125L231 132L229 136L232 141L233 147L238 150L238 155L240 157L238 165L234 175L230 174L230 172L228 171L229 169L226 167L221 167L221 169L224 171L223 173L220 173L215 176L211 177L210 179L203 180L200 184L198 183L196 185L195 185L193 188L189 188L189 191L187 192L185 190L181 192L177 192L172 198L171 202L170 198L168 196L166 198L168 201L170 206L175 209L177 213L175 217L173 218L176 221L176 223L180 228L180 230L184 235L187 235L193 243L197 244L199 248L201 251L204 250L207 253ZM220 50L219 53L215 53L211 54L212 52L212 48L215 50L214 46L209 47L210 41L211 43L215 46ZM148 49L151 47L150 49ZM87 27L86 29L83 28ZM145 29L146 31L141 31L139 29L142 27ZM207 32L208 34L205 35L202 34L198 37L199 39L194 37L192 35L195 33L193 31L196 29L193 26L196 26L198 25L200 28L202 28L202 26L198 23L196 26L196 22L199 20L199 24L201 25L204 24L206 26L203 29L204 31ZM76 18L78 19L77 21L73 19ZM72 10L74 13L71 13L70 11L72 7Z"/>
+            </g>
+            <path id="pin" visibility="hidden" fill="#c62828" stroke="#ffffff" fill-rule="evenodd" d="M0 0C-3 -8 -9 -12 -9 -19A9 9 0 0 1 9 -19C9 -12 3 -8 0 0ZM-3.5 -19A3.5 3.5 0 0 0 3.5 -19A3.5 3.5 0 0 0 -3.5 -19Z"/>
+          </svg>
+        </div>
+      </div>
 
-      <label for="building">Building</label>
-      <select id="building">
-        <option value="">Select a building</option>
-      </select>
-    </main>
-
-    <aside class="corner">
-      <p id="city" aria-live="polite"></p>
-      <svg id="map" viewBox="0 0 248 322" role="img" aria-label="Map of Germany">
-        <path fill="#dde3e8" stroke="#7b8790" stroke-linejoin="round" d="M210 257L209 264L207 267L202 265L201 267L199 273L196 276L192 276L186 280L182 283L186 289L189 294L186 299L190 300L191 303L190 308L188 309L183 306L184 304L183 301L180 301L176 303L175 300L168 300L168 304L162 304L159 305L154 304L152 307L149 308L148 310L145 312L143 311L138 312L135 308L129 305L127 307L124 305L125 310L121 316L117 317L118 313L115 314L115 311L112 307L109 306L108 304L106 307L102 307L95 302L89 301L85 302L81 298L78 296L75 297L73 301L75 302L78 302L72 305L67 303L65 305L61 306L58 304L57 306L53 305L51 301L51 297L53 288L52 284L53 281L57 274L58 263L65 256L68 250L61 247L54 246L48 241L45 244L40 242L38 241L34 240L33 242L31 242L29 237L26 235L25 231L21 230L21 225L23 221L25 220L25 216L23 216L19 213L15 206L17 201L16 199L22 196L21 189L18 188L17 186L19 183L17 183L15 180L13 180L12 176L14 174L13 169L9 169L9 166L11 167L16 162L14 159L17 154L17 148L15 144L15 142L11 139L11 135L15 134L16 132L22 135L26 133L31 132L33 129L30 127L31 124L34 123L38 119L39 113L37 110L36 111L31 110L30 106L30 103L32 102L38 103L40 94L42 91L43 87L42 82L44 76L45 75L40 74L38 73L39 67L41 66L40 64L44 61L49 60L51 61L62 59L64 60L64 63L67 67L64 68L68 72L70 70L71 68L69 67L69 64L77 66L75 61L77 55L79 52L85 55L94 53L95 53L102 64L102 60L99 58L98 55L94 52L88 52L84 47L88 47L88 42L85 43L83 41L84 38L87 35L79 37L78 35L79 32L85 31L88 29L89 28L85 23L83 21L80 19L79 14L80 12L84 12L93 14L94 16L100 16L103 13L109 18L111 16L114 21L114 26L110 30L117 28L119 30L117 33L118 35L119 31L121 30L133 35L137 33L142 33L141 34L141 40L136 44L134 44L132 46L136 49L143 47L145 50L147 50L150 52L151 48L154 45L155 42L167 41L172 36L176 29L179 30L186 30L186 31L181 31L177 33L175 32L173 37L176 34L181 32L186 34L189 30L192 37L196 39L201 43L207 42L209 44L208 47L212 50L210 53L214 57L217 58L220 58L223 70L224 77L225 78L224 81L223 86L218 90L217 94L224 98L227 102L230 105L230 108L228 111L230 117L232 118L231 123L233 125L231 132L229 136L232 141L233 147L238 150L238 155L240 157L238 165L234 175L230 174L230 172L228 171L229 169L226 167L221 167L221 169L224 171L223 173L220 173L215 176L211 177L210 179L203 180L200 184L198 183L196 185L195 185L193 188L189 188L189 191L187 192L185 190L181 192L177 192L172 198L171 202L170 198L168 196L166 198L168 201L170 206L175 209L177 213L175 217L173 218L176 221L176 223L180 228L180 230L184 235L187 235L193 243L197 244L199 248L201 251L204 250L207 253ZM220 50L219 53L215 53L211 54L212 52L212 48L215 50L214 46L209 47L210 41L211 43L215 46ZM148 49L151 47L150 49ZM87 27L86 29L83 28ZM145 29L146 31L141 31L139 29L142 27ZM207 32L208 34L205 35L202 34L198 37L199 39L194 37L192 35L195 33L193 31L196 29L193 26L196 26L198 25L200 28L202 28L202 26L198 23L196 26L196 22L199 20L199 24L201 25L204 24L206 26L203 29L204 31ZM76 18L78 19L77 21L73 19ZM72 10L74 13L71 13L70 11L72 7Z"/>
-        <path id="pin" visibility="hidden" fill="#c62828" stroke="#ffffff" fill-rule="evenodd" d="M0 0C-3 -8 -9 -12 -9 -19A9 9 0 0 1 9 -19C9 -12 3 -8 0 0ZM-3.5 -19A3.5 3.5 0 0 0 3.5 -19A3.5 3.5 0 0 0 -3.5 -19Z"/>
-      </svg>
-    </aside>
-
-    <div id="visuals">
       <section id="heating" hidden>
-        <h2>Delivered_Energy_Heating</h2>
+        <h3>Delivered_Energy_Heating</h3>
         <div class="range">
           <div id="range-bar"></div>
           <div id="range-line"></div>
@@ -88,15 +153,44 @@
         </div>
         <p class="unit">kWh/m² per year</p>
       </section>
+
       <section id="insulation" hidden>
-        <h2>Delivered_Energy_Heating by insulation</h2>
+        <h3>Delivered_Energy_Heating by insulation</h3>
         <p class="note">The scale changes for each building.<span class="phone"> The numbers below each bar are the roof insulation in cm.</span></p>
         <div id="insulation-rows"></div>
         <div class="scale zoom" id="insulation-scale"></div>
         <p class="unit">kWh/m² per year</p>
       </section>
-      <!-- Space for the next visuals -->
-    </div>
+    </main>
+
+    <section id="portfolio">
+      <h2>Portfolio</h2>
+      <p id="portfolio-text"></p>
+      <div class="places">
+      <svg id="portfolio-map" viewBox="100 0 440 505" role="img" aria-label="Map of the number of buildings in each city">
+        <g transform="translate(150 10) scale(1.5)" fill="#dde3e8" stroke="#7b8790" stroke-width="0.7">
+          <use href="#germany"/>
+        </g>
+        <g id="portfolio-cities"></g>
+      </svg>
+      <p class="unit">Number of buildings in each city. Larger circle: more floor area.</p>
+      </div>
+
+      <div class="energy">
+      <h3>Delivered_Energy_Heating, all buildings</h3>
+      <div class="chart">
+        <div class="heading">Average</div>
+        <div class="overlay"><span id="portfolio-label"></span><div id="portfolio-line"></div></div>
+        <div id="portfolio-rows"></div>
+      </div>
+      <div class="scale">
+        <span>20</span><span>30</span><span>40</span><span>50</span><span>60</span><span>70</span><span>80</span>
+      </div>
+      <p class="unit">kWh/m² per year</p>
+      </div>
+    </section>
+
+    <footer>Data: DB_02_df_2026-12-11_17-57-07.xlsx</footer>
   </div>
 
   <script>
@@ -190,7 +284,7 @@
       bldg_29: [71.9775, 70.2922, 69.6275, 70.3579, 68.6542, 67.9825, 69.7276, 68.017, 67.3422],
       bldg_30: [37.0075, 35.9279, 35.5035, 35.9052, 34.8064, 34.375, 35.4746, 34.3683, 33.9345]
     };
-    const scaleStart = 20; // the scale goes from 20 to 80 for all buildings
+    const scaleStart = 20; // this scale goes from 20 to 80 for all buildings
     const scaleEnd = 80;
 
     const menu = document.getElementById("building");
@@ -268,6 +362,65 @@
     }
     menu.addEventListener("change", showInsulation);
     window.addEventListener("pageshow", showInsulation);
+
+    // Portfolio
+    // City: total Useful_floor_area_m2 of its buildings
+    const floorAreas = {
+      Berlin: 1523.14,
+      Bielefeld: 2610.66,
+      Bremen: 3632.7,
+      Cologne: 13964.44,
+      Dortmund: 5980.92,
+      Dresden: 10529.31,
+      Dusseldorf: 4741.9,
+      Frankfurt: 4928.01,
+      Hamburg: 2678.02,
+      Hanover: 8509.26,
+      Jena: 2459.2,
+      Leverkusen: 7696.53,
+      Magdeburg: 5431.09,
+      Mannheim: 6333.68,
+      Munich: 13301.68,
+      Nuremberg: 5270.81,
+      Regensburg: 7068.19,
+      Stuttgart: 7031.72
+    };
+    const portfolioAverage = 51.2272; // building averages weighted by floor area
+
+    const counts = {};
+    for (const id in cities) counts[cities[id]] = (counts[cities[id]] || 0) + 1;
+    const totalArea = Object.values(floorAreas).reduce((sum, area) => sum + area, 0);
+    document.getElementById("portfolio-text").textContent =
+      `${Object.keys(cities).length} buildings in ${Object.keys(counts).length} cities, with ${totalArea.toLocaleString("en-GB", { maximumFractionDigits: 0 })} m² of floor area.`;
+
+    const labelsOnLeft = ["Cologne", "Dusseldorf", "Hanover", "Mannheim"];
+    const labelShift = { Cologne: 12, Dusseldorf: -2, Hanover: -2 };
+    document.getElementById("portfolio-cities").innerHTML = Object.keys(counts)
+      .sort((a, b) => floorAreas[b] - floorAreas[a])
+      .map(name => {
+        const x = 150 + (positions[name][1] - 5.5) * 37.8;
+        const y = 10 + (55.2 - positions[name][0]) * 60;
+        const radius = Math.sqrt(floorAreas[name]) * 0.14;
+        const left = labelsOnLeft.includes(name);
+        return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${radius.toFixed(1)}" fill="#f47230" fill-opacity="0.75" stroke="#993c1d"/>
+          <text x="${(left ? x - radius - 4 : x + radius + 4).toFixed(1)}" y="${(y + (labelShift[name] || 4)).toFixed(1)}" text-anchor="${left ? "end" : "start"}">${name} ${counts[name]}</text>`;
+      }).join("");
+
+    const onScale = value => (value - scaleStart) / (scaleEnd - scaleStart) * 100;
+    document.getElementById("portfolio-label").textContent = "Portfolio average " + portfolioAverage.toFixed(1);
+    document.getElementById("portfolio-label").style.left = onScale(portfolioAverage) + "%";
+    document.getElementById("portfolio-line").style.left = onScale(portfolioAverage) + "%";
+    document.getElementById("portfolio-rows").innerHTML = Object.keys(heating)
+      .map(id => ({
+        id,
+        low: Math.min(...heating[id]),
+        high: Math.max(...heating[id]),
+        average: heating[id].reduce((sum, value) => sum + value, 0) / heating[id].length
+      }))
+      .sort((a, b) => a.average - b.average)
+      .map(b => `<div class="building"><span>${b.id}</span>
+        <div class="track"><i style="left: ${onScale(b.low)}%; width: ${onScale(b.high) - onScale(b.low)}%"></i><b style="left: ${onScale(b.average)}%"></b></div>
+        <span>${b.average.toFixed(1)}</span></div>`).join("");
   </script>
 </body>
 </html>
