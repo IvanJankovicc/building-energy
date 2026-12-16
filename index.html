@@ -63,6 +63,7 @@
     .building { display: grid; grid-template-columns: 56px minmax(0, 1fr) 48px; line-height: 19px; }
     .building > :last-child, .heading { text-align: right; }
     .building > :first-child { text-align: right; padding-right: 8px; }
+    .building.selected { background: #cbd7e0; font-weight: bold; }
     .track { position: relative; }
     .track i { position: absolute; top: 3px; height: 13px; background: #f47230; border-radius: 2px; }
     .track b { position: absolute; top: 3px; height: 13px; width: 2px; margin-left: -1px; background: #222222; }
@@ -486,9 +487,18 @@
         average: heating[id].reduce((sum, value) => sum + value, 0) / heating[id].length
       }))
       .sort((a, b) => a.average - b.average)
-      .map(b => `<div class="building"><span>${b.id}</span>
+      .map(b => `<div class="building" data-id="${b.id}"><span>${b.id}</span>
         <div class="track"><i style="left: ${onScale(b.low)}%; width: ${onScale(b.high) - onScale(b.low)}%"></i><b style="left: ${onScale(b.average)}%"></b></div>
         <span>${b.average.toFixed(1)}</span></div>`).join("");
+
+    // Highlight the selected building in the portfolio graph
+    function highlightBuilding() {
+      for (const row of document.querySelectorAll(".building")) {
+        row.classList.toggle("selected", row.dataset.id === menu.value);
+      }
+    }
+    menu.addEventListener("change", highlightBuilding);
+    window.addEventListener("pageshow", highlightBuilding);
   </script>
 </body>
 </html>
