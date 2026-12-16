@@ -16,16 +16,15 @@
       .corner { grid-row: 1; }
       #visuals { grid-column: 1 / 3; }
     }
-    #heating { max-width: 680px; margin: 0; }
+    #heating { max-width: 560px; margin: 0; padding: 0 12px; }
     #heating h2 { margin: 0 0 4px; font-size: 20px; }
     #heating p { margin: 0; font-size: 14px; }
-    .groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
-    .bars { display: flex; align-items: flex-end; gap: 4px; height: 260px; border-bottom: 1px solid #7b8790; }
+    .bars { display: flex; align-items: flex-end; gap: 2px; height: 250px; margin-top: 8px; border-bottom: 1px solid #7b8790; }
     .bar { flex: 1; min-width: 0; font-size: 14px; text-align: center; }
-    .bar i { display: block; margin-top: 4px; background: #f47230; border-radius: 4px 4px 0 0; }
-    .roofs { display: flex; gap: 4px; margin: 4px 0; font-size: 14px; text-align: center; }
-    .roofs span { flex: 1; }
-    .wall { font-size: 14px; font-weight: bold; text-align: center; }
+    .bar i { display: block; margin-top: 4px; background: #f47230; }
+    .edges { display: flex; justify-content: space-between; margin: 4px 0; font-size: 14px; }
+    .edges span { width: 0; display: flex; justify-content: center; }
+    #heating .axis { text-align: center; }
   </style>
 </head>
 <body>
@@ -49,9 +48,11 @@
 
     <div id="visuals">
       <section id="heating" hidden>
-        <h2>Delivered_Energy_Heating, kWh/m² per year</h2>
-        <p>One bar for each combination of wall and roof insulation thickness</p>
-        <div class="groups" id="heating-bars"></div>
+        <h2>Delivered_Energy_Heating</h2>
+        <p>Number of values in each range</p>
+        <div class="bars" id="heating-bars"></div>
+        <div class="edges" id="heating-edges"></div>
+        <p class="axis">kWh/m² per year</p>
       </section>
       <!-- Space for the next visuals -->
     </div>
@@ -115,41 +116,39 @@
     };
 
     // Building_id: Delivered_Energy_Heating, from DB_02_df_2026-12-11_17-57-07.xlsx
-    // Order: wall 5 cm with roof 5, 10, 15 cm, then wall 10 cm, then wall 15 cm
     const heating = {
-      bldg_1: [62.63, 61.18, 60.6, 59.62, 58.12, 57.53, 58.44, 56.92, 56.32],
-      bldg_2: [60.01, 58.94, 58.51, 57.61, 56.5, 56.06, 56.66, 55.54, 55.1],
-      bldg_3: [69.68, 68.26, 67.69, 67.61, 66.16, 65.59, 66.8, 65.34, 64.76],
-      bldg_4: [55.27, 53.93, 53.41, 53.22, 51.85, 51.3, 52.42, 51.03, 50.48],
-      bldg_5: [67.01, 65.3, 64.63, 64.5, 62.75, 62.06, 63.51, 61.75, 61.05],
-      bldg_6: [71.23, 70.1, 69.66, 69.67, 68.53, 68.08, 69.06, 67.91, 67.46],
-      bldg_7: [40.69, 40.03, 39.78, 39.0, 38.33, 38.06, 38.34, 37.66, 37.39],
-      bldg_8: [53.23, 52.72, 52.52, 51.22, 50.69, 50.48, 50.43, 49.89, 49.68],
-      bldg_9: [55.12, 53.71, 53.15, 52.82, 51.37, 50.8, 51.92, 50.45, 49.87],
-      bldg_10: [51.11, 50.51, 50.27, 49.44, 48.82, 48.58, 48.79, 48.16, 47.91],
-      bldg_11: [55.3, 54.2, 53.77, 53.39, 52.26, 51.81, 52.64, 51.5, 51.04],
-      bldg_12: [76.1, 74.19, 73.43, 73.08, 71.11, 70.34, 71.88, 69.9, 69.12],
-      bldg_13: [52.56, 51.21, 50.67, 50.41, 49.02, 48.47, 49.57, 48.17, 47.61],
-      bldg_14: [69.05, 67.88, 67.41, 66.79, 65.59, 65.11, 65.91, 64.69, 64.21],
-      bldg_15: [39.73, 39.12, 38.88, 38.33, 37.71, 37.46, 37.78, 37.15, 36.9],
-      bldg_16: [48.06, 47.15, 46.79, 46.23, 45.3, 44.93, 45.51, 44.57, 44.2],
-      bldg_17: [64.45, 63.56, 63.21, 61.22, 60.29, 59.92, 59.94, 58.99, 58.62],
-      bldg_18: [64.84, 63.0, 62.27, 61.73, 59.84, 59.09, 60.51, 58.59, 57.83],
-      bldg_19: [69.73, 67.14, 66.12, 66.81, 64.16, 63.11, 65.66, 62.99, 61.93],
-      bldg_20: [60.01, 57.69, 56.78, 55.7, 53.3, 52.36, 54.0, 51.58, 50.63],
-      bldg_21: [77.99, 75.25, 74.16, 75.66, 72.87, 71.77, 74.76, 71.94, 70.83],
-      bldg_22: [29.92, 29.08, 28.75, 28.78, 27.92, 27.59, 28.33, 27.47, 27.13],
-      bldg_23: [69.24, 68.09, 67.63, 67.74, 66.57, 66.1, 67.15, 65.97, 65.5],
-      bldg_24: [52.75, 51.15, 50.52, 51.41, 49.79, 49.15, 50.88, 49.26, 48.61],
-      bldg_25: [59.76, 57.9, 57.17, 57.69, 55.8, 55.05, 56.88, 54.97, 54.22],
-      bldg_26: [69.1, 67.11, 66.32, 67.01, 64.99, 64.19, 66.2, 64.16, 63.35],
-      bldg_27: [45.68, 44.68, 44.28, 44.2, 43.17, 42.77, 43.62, 42.59, 42.18],
-      bldg_28: [54.04, 52.51, 51.91, 51.66, 50.09, 49.47, 50.72, 49.14, 48.51],
-      bldg_29: [71.98, 70.29, 69.63, 70.36, 68.65, 67.98, 69.73, 68.02, 67.34],
-      bldg_30: [37.01, 35.93, 35.5, 35.91, 34.81, 34.38, 35.47, 34.37, 33.93]
+      bldg_1: [62.6306, 61.1759, 60.6007, 59.6246, 58.1224, 57.5287, 58.439, 56.9181, 56.317],
+      bldg_2: [60.0108, 58.9356, 58.5108, 57.6062, 56.4984, 56.0602, 56.6615, 55.5399, 55.0967],
+      bldg_3: [69.6842, 68.2574, 67.6947, 67.6093, 66.1583, 65.5855, 66.8002, 65.3394, 64.7628],
+      bldg_4: [55.2706, 53.934, 53.4055, 53.2177, 51.847, 51.3049, 52.4151, 51.0312, 50.4838],
+      bldg_5: [67.0087, 65.3033, 64.6293, 64.4982, 62.7508, 62.0602, 63.5147, 61.7504, 61.0541],
+      bldg_6: [71.2254, 70.1032, 69.661, 69.6666, 68.5274, 68.0786, 69.0596, 67.9137, 67.4626],
+      bldg_7: [40.6851, 40.035, 39.7784, 39.0009, 38.3296, 38.0647, 38.339, 37.6591, 37.3912],
+      bldg_8: [53.2335, 52.7228, 52.521, 51.2221, 50.6934, 50.4843, 50.4287, 49.8927, 49.6805],
+      bldg_9: [55.1174, 53.7063, 53.1498, 52.8189, 51.3675, 50.795, 51.9184, 50.4492, 49.871],
+      bldg_10: [51.1108, 50.5087, 50.2702, 49.4447, 48.8224, 48.5759, 48.7905, 48.1604, 47.9109],
+      bldg_11: [55.3043, 54.2022, 53.7653, 53.3895, 52.2583, 51.8098, 52.6376, 51.4951, 51.0423],
+      bldg_12: [76.1027, 74.19, 73.4348, 73.0751, 71.1116, 70.3378, 71.883, 69.9035, 69.1218],
+      bldg_13: [52.5635, 51.2094, 50.6748, 50.4143, 49.0227, 48.4735, 49.5714, 48.1655, 47.6105],
+      bldg_14: [69.0507, 67.8751, 67.4105, 66.7942, 65.5889, 65.1126, 65.9112, 64.6942, 64.2133],
+      bldg_15: [39.7301, 39.1195, 38.8774, 38.3332, 37.7055, 37.4565, 37.7845, 37.1503, 36.8987],
+      bldg_16: [48.0556, 47.1514, 46.7944, 46.2299, 45.2994, 44.9324, 45.5145, 44.5746, 44.2036],
+      bldg_17: [64.4474, 63.5601, 63.2083, 61.2171, 60.2903, 59.9244, 59.9351, 58.9939, 58.6222],
+      bldg_18: [64.8375, 62.9963, 62.266, 61.732, 59.8358, 59.0855, 60.5053, 58.5902, 57.8311],
+      bldg_19: [69.7335, 67.1437, 66.1164, 66.809, 64.1606, 63.1095, 65.6601, 62.9885, 61.9275],
+      bldg_20: [60.0081, 57.6928, 56.7796, 55.6962, 53.3049, 52.3635, 53.9976, 51.5781, 50.6258],
+      bldg_21: [77.9916, 75.2505, 74.1646, 75.6645, 72.8729, 71.7668, 74.7563, 71.9449, 70.8309],
+      bldg_22: [29.916, 29.0782, 28.7497, 28.7778, 27.9201, 27.5851, 28.334, 27.4697, 27.1319],
+      bldg_23: [69.2415, 68.0915, 67.6346, 67.7395, 66.5666, 66.1007, 67.1513, 65.9693, 65.5001],
+      bldg_24: [52.7512, 51.1549, 50.5225, 51.409, 49.7889, 49.147, 50.8845, 49.2551, 48.6098],
+      bldg_25: [59.7567, 57.9045, 57.1689, 57.6924, 55.8003, 55.0486, 56.882, 54.9736, 54.2155],
+      bldg_26: [69.0984, 67.1105, 66.3223, 67.0146, 64.9899, 64.1877, 66.1986, 64.1595, 63.3511],
+      bldg_27: [45.6798, 44.6768, 44.28, 44.1997, 43.1743, 42.7694, 43.6212, 42.5874, 42.179],
+      bldg_28: [54.0405, 52.5093, 51.9055, 51.6557, 50.0866, 49.4679, 50.7201, 49.1367, 48.5123],
+      bldg_29: [71.9775, 70.2922, 69.6275, 70.3579, 68.6542, 67.9825, 69.7276, 68.017, 67.3422],
+      bldg_30: [37.0075, 35.9279, 35.5035, 35.9052, 34.8064, 34.375, 35.4746, 34.3683, 33.9345]
     };
-    const thicknesses = [5, 10, 15];
-    const highest = Math.max(...Object.values(heating).flat()); // same scale for all buildings
+    const step = 2; // width of each range, kWh/m² per year
 
     const menu = document.getElementById("building");
     const city = document.getElementById("city");
@@ -177,15 +176,15 @@
       const values = heating[menu.value];
       document.getElementById("heating").hidden = !values;
       if (!values) return;
-      document.getElementById("heating-bars").innerHTML = thicknesses.map((wall, w) => `
-        <div>
-          <div class="bars">${thicknesses.map((roof, r) => {
-            const value = values[w * 3 + r];
-            return `<div class="bar" title="Wall ${wall} cm, roof ${roof} cm: ${value.toFixed(2)} kWh/m² per year">${value.toFixed(1)}<i style="height: ${value / highest * 230}px"></i></div>`;
-          }).join("")}</div>
-          <div class="roofs">${thicknesses.map(roof => `<span>Roof ${roof}</span>`).join("")}</div>
-          <div class="wall">Wall ${wall} cm</div>
-        </div>`).join("");
+      const start = Math.floor(Math.min(...values) / step) * step;
+      const count = Math.floor((Math.max(...values) - start) / step) + 1;
+      const counts = Array(count).fill(0);
+      for (const value of values) counts[Math.floor((value - start) / step)]++;
+      const tallest = Math.max(...counts);
+      document.getElementById("heating-bars").innerHTML = counts.map(n =>
+        `<div class="bar">${n || ""}<i style="height: ${n / tallest * 220}px"></i></div>`).join("");
+      document.getElementById("heating-edges").innerHTML = [...counts, 0].map((_, i) =>
+        `<span>${start + i * step}</span>`).join("");
     }
     menu.addEventListener("change", showHeating);
     window.addEventListener("pageshow", showHeating);
